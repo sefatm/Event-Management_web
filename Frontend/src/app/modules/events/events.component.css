@@ -1,0 +1,15 @@
+.page-header { flex-wrap: wrap; gap: 10px; }
+.card { border-radius: 16px; }
+.table thead th { position: sticky; top: 0; z-index: 1; }
+.table tbody tr { transition: background-color .15s ease; }
+.input-group-text { background: #f8fafc; color: #64748b; }
+.modal-content { border: 0; border-radius: 18px; box-shadow: 0 24px 70px rgba(15,23,42,.22); }
+.modal-header, .modal-footer { border-color: #eef2f7; }
+@media (max-width: 576px) {
+  .hide-mobile { display: none !important; }
+  .modal-dialog { margin: .75rem; }
+}
+
+/* Event approval workflow */
+.action-group { display:flex; align-items:center; gap:.4rem; min-width:max-content; }
+.table td:last-child { min-width: 230px; }

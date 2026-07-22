@@ -1,0 +1,54 @@
+<div class="ops-page">
+  <section class="ops-hero">
+    <div>
+      <div class="eyebrow">SMART EVENT OPERATIONS</div>
+      <h2><span>{{ current.icon }}</span> {{ current.title }}</h2>
+      <p>{{ current.subtitle }}</p>
+    </div>
+    <button class="primary-btn" (click)="openCreate()">+ Add New</button>
+  </section>
+
+  <section class="form-card" *ngIf="showForm">
+    <div class="form-head">
+      <div><h4>{{ editingId ? 'Update' : 'Create' }} Record</h4><p>Complete the operational information below.</p></div>
+      <button class="icon-btn" (click)="reset()">✕</button>
+    </div>
+    <form (ngSubmit)="save()" class="smart-form">
+      <label><span>Title *</span><input name="title" [(ngModel)]="form.title" required placeholder="Enter title"></label>
+      <label><span>Category</span><select name="category" [(ngModel)]="form.category"><option value="">Select category</option><option *ngFor="let c of current.categories" [value]="c">{{c}}</option></select></label>
+      <label><span>Responsible person / owner</span><input name="owner" [(ngModel)]="form.owner" placeholder="Name or organization"></label>
+      <label><span>Contact</span><input name="contact" [(ngModel)]="form.contact" placeholder="Mobile or email"></label>
+      <label><span>Related event</span><input name="eventName" [(ngModel)]="form.eventName" placeholder="Event name"></label>
+      <label><span>Location / Gate / Zone</span><input name="location" [(ngModel)]="form.location" placeholder="Venue, gate, zone or route"></label>
+      <label><span>Start date</span><input type="date" name="startDate" [(ngModel)]="form.startDate"></label>
+      <label><span>End date</span><input type="date" name="endDate" [(ngModel)]="form.endDate"></label>
+      <label><span>Amount (BDT)</span><input type="number" name="amount" [(ngModel)]="form.amount" min="0" placeholder="0"></label>
+      <label><span>Capacity / Quantity</span><input type="number" name="capacity" [(ngModel)]="form.capacity" min="0" placeholder="0"></label>
+      <label><span>Status</span><select name="status" [(ngModel)]="form.status"><option *ngFor="let s of statuses" [value]="s">{{s}}</option></select></label>
+      <label class="wide"><span>Details / Checklist / Notes</span><textarea name="details" [(ngModel)]="form.details" rows="4" placeholder="Add requirements, facilities, instructions or checklist..."></textarea></label>
+      <div class="form-actions wide"><button type="button" class="secondary-btn" (click)="reset()">Cancel</button><button class="primary-btn" type="submit">{{ editingId ? 'Save Changes' : 'Create Record' }}</button></div>
+    </form>
+  </section>
+
+  <section class="list-card">
+    <div class="list-toolbar">
+      <div><h4>{{ current.title }} Records</h4><p>{{ records.length }} record(s) found</p></div>
+      <div class="search-box"><span>⌕</span><input [(ngModel)]="search" (keyup.enter)="load()" placeholder="Search title, owner or event"><button (click)="load()">Search</button></div>
+    </div>
+    <div class="loading" *ngIf="loading">Loading records...</div>
+    <div class="empty" *ngIf="!loading && records.length===0"><div>{{current.icon}}</div><h5>No records yet</h5><p>Create the first record for this module.</p></div>
+    <div class="record-grid" *ngIf="!loading && records.length">
+      <article class="record-card" *ngFor="let r of records">
+        <div class="record-top"><span class="category">{{r.category || 'General'}}</span><span class="status" [attr.data-status]="r.status">{{r.status}}</span></div>
+        <h5>{{r.title}}</h5><p class="event-name" *ngIf="r.eventName">{{r.eventName}}</p>
+        <div class="record-meta">
+          <span *ngIf="r.owner">👤 {{r.owner}}</span><span *ngIf="r.contact">☎ {{r.contact}}</span>
+          <span *ngIf="r.location">📍 {{r.location}}</span><span *ngIf="r.startDate">📅 {{r.startDate}}<ng-container *ngIf="r.endDate && r.endDate!==r.startDate"> – {{r.endDate}}</ng-container></span>
+          <span *ngIf="r.amount!==null && r.amount!==undefined">৳ {{r.amount | number:'1.0-2'}}</span><span *ngIf="r.capacity">◉ {{r.capacity}}</span>
+        </div>
+        <p class="details" *ngIf="r.details">{{r.details}}</p>
+        <div class="record-actions"><select [ngModel]="r.status" (ngModelChange)="changeStatus(r,$event)"><option *ngFor="let s of statuses" [value]="s">{{s}}</option></select><div class="action-group"><button type="button" class="action-btn action-edit" (click)="edit(r)" title="Edit record" aria-label="Edit record"><app-icon name="edit" [size]="16"></app-icon></button><button type="button" class="action-btn action-delete" (click)="remove(r)" title="Delete record" aria-label="Delete record"><app-icon name="trash" [size]="16"></app-icon></button></div></div>
+      </article>
+    </div>
+  </section>
+</div>

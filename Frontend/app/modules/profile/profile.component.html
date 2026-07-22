@@ -1,0 +1,11 @@
+<div class="page-header mb-4"><h4 class="page-title"><span class="title-icon"><app-icon name="user"></app-icon></span> My Profile</h4><p class="page-subtitle">Manage account details and profile photo</p></div>
+<div class="alert alert-success" *ngIf="successMessage">{{successMessage}}</div><div class="alert alert-danger" *ngIf="errorMessage">{{errorMessage}}</div>
+<div class="profile-grid">
+  <div class="card-white profile-summary">
+    <div class="profile-avatar photo"><img *ngIf="preview" [src]="preview" alt="Profile"><span *ngIf="!preview">{{(user?.name||'U').charAt(0).toUpperCase()}}</span></div>
+    <h5>{{user?.name}}</h5><p>{{user?.email}}</p><span class="badge bg-primary">{{user?.role}}</span>
+    <label class="btn btn-outline-primary mt-3 upload-btn">{{uploading?'Uploading...':'Upload Photo'}}<input type="file" accept="image/png,image/jpeg,image/webp" (change)="selectPhoto($event)" hidden [disabled]="uploading"></label>
+    <small class="text-muted mt-2">JPG, PNG or WEBP · Maximum 3 MB</small><div class="profile-note">Your role and account status are controlled by the administrator. Name, email, phone and photo can be updated here.</div>
+  </div>
+  <div class="form-card"><div class="row g-3"><div class="col-12"><label class="form-label">Full Name</label><input class="form-control" [(ngModel)]="form.name"></div><div class="col-12 col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" [(ngModel)]="form.email"></div><div class="col-12 col-md-6"><label class="form-label">Phone</label><input class="form-control" [(ngModel)]="form.phone"></div><div class="col-12 col-md-6"><label class="form-label">Role</label><input class="form-control" [value]="form.role" readonly></div><div class="col-12 col-md-6"><label class="form-label">Status</label><input class="form-control" [value]="form.status" readonly></div></div><div class="mt-4 d-flex gap-2"><button class="btn btn-primary" (click)="save()" [disabled]="saving">{{saving?'Saving...':'Save Profile'}}</button><a class="btn btn-outline-secondary" routerLink="/forgot-password">Change Password</a></div></div>
+</div>

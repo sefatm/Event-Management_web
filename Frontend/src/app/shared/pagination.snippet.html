@@ -1,0 +1,43 @@
+<!-- Paste this block inside your card's footer -->
+<div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2"
+     *ngIf="paged && paged.totalPages > 0">
+
+  <!-- Info + page size selector -->
+  <div class="d-flex align-items-center gap-2">
+    <small class="text-muted">
+      Showing {{ paged.page * paged.size + 1 }}–{{ min(paged.page * paged.size + paged.size, paged.totalElements) }}
+      of {{ paged.totalElements }}
+    </small>
+    <select class="form-select form-select-sm" style="width:auto"
+            [value]="filter.size"
+            (change)="onPageSizeChange(+$any($event.target).value)">
+      <option [value]="5">5 / page</option>
+      <option [value]="10">10 / page</option>
+      <option [value]="20">20 / page</option>
+      <option [value]="50">50 / page</option>
+    </select>
+  </div>
+
+  <!-- Page buttons -->
+  <nav aria-label="Page navigation">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="paged.page === 0">
+        <button class="page-link" (click)="goToPage(0)" title="First">«</button>
+      </li>
+      <li class="page-item" [class.disabled]="paged.page === 0">
+        <button class="page-link" (click)="goToPage(paged.page - 1)">‹</button>
+      </li>
+      <li *ngFor="let p of pageNumbers"
+          class="page-item" [class.active]="p === paged.page">
+        <button class="page-link" (click)="goToPage(p)">{{ p + 1 }}</button>
+      </li>
+      <li class="page-item" [class.disabled]="paged.page >= paged.totalPages - 1">
+        <button class="page-link" (click)="goToPage(paged.page + 1)">›</button>
+      </li>
+      <li class="page-item" [class.disabled]="paged.page >= paged.totalPages - 1">
+        <button class="page-link" (click)="goToPage(paged.totalPages - 1)" title="Last">»</button>
+      </li>
+    </ul>
+  </nav>
+
+</div>

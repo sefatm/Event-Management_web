@@ -1,0 +1,90 @@
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="page-title"><span class="title-icon"><app-icon name="settings"></app-icon></span> System Settings</h4>
+    <p class="page-subtitle">Control booking, payment, review and support settings</p>
+  </div>
+  <button class="btn btn-primary" (click)="save()" [disabled]="saving || loading">
+    <span class="btn-icon"><app-icon name="save" [size]="16"></app-icon></span> {{ saving ? 'Saving...' : 'Save Settings' }}
+  </button>
+</div>
+
+<div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+<div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+<div class="card-white text-center py-5" *ngIf="loading">Loading settings...</div>
+
+<div class="settings-grid" *ngIf="!loading">
+  <section class="settings-panel">
+    <div class="panel-title"><span class="title-icon"><app-icon name="vendors"></app-icon></span> General</div>
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label">Site Name</label>
+        <input class="form-control" [(ngModel)]="settings.siteName">
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Currency</label>
+        <input class="form-control" [(ngModel)]="settings.currency" placeholder="BDT">
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Support Email</label>
+        <input type="email" class="form-control" [(ngModel)]="settings.supportEmail">
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Support Phone</label>
+        <input class="form-control" [(ngModel)]="settings.supportPhone">
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-panel">
+    <div class="panel-title"><span class="title-icon"><app-icon name="settings"></app-icon></span> Workflow</div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Booking Enabled</div>
+        <div class="setting-help">Customers can request event bookings.</div>
+      </div>
+      <input type="checkbox" class="form-check-input" [(ngModel)]="settings.bookingEnabled">
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Payment Enabled</div>
+        <div class="setting-help">Customers can pay after booking approval.</div>
+      </div>
+      <input type="checkbox" class="form-check-input" [(ngModel)]="settings.paymentEnabled">
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Review Enabled</div>
+        <div class="setting-help">Customers can review completed events.</div>
+      </div>
+      <input type="checkbox" class="form-check-input" [(ngModel)]="settings.reviewEnabled">
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Auto Confirm Bookings</div>
+        <div class="setting-help">New booking requests become confirmed automatically.</div>
+      </div>
+      <input type="checkbox" class="form-check-input" [(ngModel)]="settings.autoConfirmBookings">
+    </div>
+  </section>
+
+  <section class="settings-panel">
+    <div class="panel-title"><span class="title-icon"><app-icon name="payments"></app-icon></span> Payment Rules</div>
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label">Platform Fee (%)</label>
+        <input type="number" min="0" step="0.1" class="form-control" [(ngModel)]="settings.platformFeePercent">
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Cancellation Window (hours)</label>
+        <input type="number" min="0" class="form-control" [(ngModel)]="settings.cancellationWindowHours">
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-panel flow-panel">
+    <div class="panel-title"><span class="title-icon"><app-icon name="bookings"></app-icon></span> User Flow</div>
+    <div class="flow-step"><strong>1. Booking:</strong> user selects event, seats/date, then submits a booking request.</div>
+    <div class="flow-step"><strong>2. Payment:</strong> after booking is confirmed, user pays by bKash/Nagad/Card and payment becomes Success/Pending/Failed.</div>
+    <div class="flow-step"><strong>3. Review:</strong> after completed event, user gives rating and comment.</div>
+  </section>
+</div>

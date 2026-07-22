@@ -1,0 +1,23 @@
+<div class="success-page">
+  <div *ngIf="loading" class="receipt">Loading receipt...</div>
+  <div class="alert alert-danger" *ngIf="error">{{error}}</div>
+  <div class="receipt payment-print-area" *ngIf="receipt">
+    <div class="success-icon">✓</div><h2>Payment successful</h2><p>Your booking is confirmed and the QR ticket is ready.</p>
+    <div class="ticket">
+      <div><small>EVENT</small><h3>{{receipt.event_name}}</h3><span>{{receipt.event_date}} · {{receipt.location}}</span></div>
+      <img *ngIf="qrDataUrl" [src]="qrDataUrl" alt="Ticket QR">
+      <div class="qr-loading" *ngIf="!qrDataUrl">QR loading...</div>
+    </div>
+    <div class="details">
+      <div><span>Ticket number</span><strong>{{receipt.ticket_no}}</strong></div>
+      <div><span>Ticket category</span><strong>{{receipt.ticket_type || 'General'}}</strong></div>
+      <div><span>Transaction ID</span><strong>{{receipt.transaction_id}}</strong></div>
+      <div><span>Payment method</span><strong>{{receipt.method}}</strong></div>
+      <div><span>Seats</span><strong>{{receipt.seats}}</strong></div>
+      <div><span>Service charge</span><strong>BDT {{receipt.service_charge | number:'1.2-2'}}</strong></div>
+      <div><span>Discount</span><strong>BDT {{receipt.discount | number:'1.2-2'}}</strong></div>
+      <div class="amount"><span>Paid amount</span><strong>BDT {{receipt.amount | number:'1.2-2'}}</strong></div>
+    </div>
+    <div class="actions no-print"><button (click)="print()">Download / Print Receipt</button><button (click)="router.navigate(['/my-tickets'])">My Tickets</button><button (click)="router.navigate(['/bookings'])">My Bookings</button></div>
+  </div>
+</div>

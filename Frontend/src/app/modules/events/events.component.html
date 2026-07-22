@@ -1,0 +1,245 @@
+<!-- src/app/modules/events/events.component.html -->
+
+<div class="container-fluid py-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="mb-0 fw-semibold">Events</h4>
+      <small class="text-muted" *ngIf="paged">
+        {{ paged.totalElements }} event{{ paged.totalElements !== 1 ? 's' : '' }} found
+      </small>
+    </div>
+    <button *ngIf="canManage" class="btn btn-primary btn-sm px-3" (click)="openAdd()">
+      <app-icon name="plus" [size]="16" class="me-1"></app-icon> Add Event
+    </button>
+  </div>
+
+  <!-- Search + Filters bar -->
+  <div class="card shadow-sm mb-4 border-0">
+    <div class="card-body py-3">
+      <div class="row g-2 align-items-end">
+
+        <!-- Search -->
+        <div class="col-12 col-md-3">
+          <label class="form-label small text-muted mb-1">Search</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><app-icon name="search" [size]="16"></app-icon></span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Name or location..."
+              [(ngModel)]="searchInput"
+              (ngModelChange)="onSearchChange($event)"
+            />
+            <button class="btn btn-outline-secondary" *ngIf="searchInput" (click)="searchInput=''; onSearchChange('')">
+              <app-icon name="close" [size]="15"></app-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category filter -->
+        <div class="col-6 col-md-2">
+          <label class="form-label small text-muted mb-1">Category</label>
+          <select class="form-select form-select-sm" [value]="filter.category || ''" (change)="onCategoryChange($any($event.target).value)">
+            <option value="">All</option>
+            <option *ngFor="let c of CATEGORIES" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+
+        <!-- Status filter -->
+        <div class="col-6 col-md-2">
+          <label class="form-label small text-muted mb-1">Status</label>
+          <select class="form-select form-select-sm" [value]="filter.status || ''" (change)="onStatusChange($any($event.target).value)">
+            <option value="">All</option>
+            <option *ngFor="let s of STATUSES" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+
+        <!-- Sort -->
+        <div class="col-6 col-md-2" *ngIf="!isAttendee">
+          <label class="form-label small text-muted mb-1">Approval</label>
+          <select class="form-select form-select-sm" [value]="filter.approvalStatus || ''" (change)="onApprovalStatusChange($any($event.target).value)">
+            <option value="">All</option>
+            <option *ngFor="let a of APPROVAL_STATUSES" [value]="a">{{ a }}</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <label class="form-label small text-muted mb-1">Sort by</label>
+          <select class="form-select form-select-sm" [value]="filter.sort || ''" (change)="onSortChange($any($event.target).value)">
+            <option *ngFor="let o of SORT_OPTIONS" [value]="o.value">{{ o.label }}</option>
+          </select>
+        </div>
+
+        <!-- Dir toggle + Clear -->
+        <div class="col-6 col-md-1 d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm flex-grow-1" (click)="toggleDir()" title="Toggle sort direction">
+            <app-icon [name]="filter.dir === 'ASC' ? 'sort-up' : 'sort-down'" [size]="15"></app-icon>
+            {{ filter.dir }}
+          </button>
+          <button class="btn btn-outline-danger btn-sm" *ngIf="hasActiveFilters" (click)="clearFilters()" title="Clear filters">
+            <app-icon name="close" [size]="15"></app-icon>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Error alert -->
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Loading spinner -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+  </div>
+
+  <!-- Table -->
+  <div class="card shadow-sm border-0" *ngIf="!loading">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Category</th>
+            <th>Capacity</th>
+            <th>Price (BDT)</th>
+            <th>Status</th>
+            <th *ngIf="!isAttendee">Approval</th>
+            <th>{{ isAttendee ? 'Action' : 'Actions' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let event of events">
+            <td class="text-muted small">{{ event.id }}</td>
+            <td class="fw-medium">{{ event.name }}</td>
+            <td class="text-muted small">{{ event.date }}</td>
+            <td class="text-muted small">{{ event.location }}</td>
+            <td><span class="badge bg-info text-dark">{{ event.category }}</span></td>
+            <td>{{ event.capacity | number }}</td>
+            <td>{{ event.price | number:'1.0-0' }}</td>
+            <td><span [class]="statusClass(event.status)">{{ event.status }}</span></td>
+            <td *ngIf="!isAttendee">
+              <span [class]="approvalClass(event.approvalStatus)">{{ event.approvalStatus || 'Draft' }}</span>
+              <div class="small text-danger mt-1" *ngIf="event.rejectionReason" [title]="event.rejectionReason">
+                {{ event.rejectionReason | slice:0:42 }}{{ event.rejectionReason.length > 42 ? '…' : '' }}
+              </div>
+            </td>
+            <td>
+              <div class="action-group flex-wrap" *ngIf="canManage; else attendeeActions">
+                <button type="button" class="action-btn action-edit" (click)="openEdit(event)" title="Edit event" aria-label="Edit event"><app-icon name="edit" [size]="16"></app-icon></button>
+                <button *ngIf="canSubmit(event)" type="button" class="btn btn-sm btn-outline-primary" (click)="submitForApproval(event)">Submit</button>
+                <ng-container *ngIf="isAdmin && isPending(event)">
+                  <button type="button" class="btn btn-sm btn-success" (click)="review(event, 'APPROVE')">Approve</button>
+                  <button type="button" class="btn btn-sm btn-warning" (click)="review(event, 'CORRECTION')">Correction</button>
+                  <button type="button" class="btn btn-sm btn-danger" (click)="review(event, 'REJECT')">Reject</button>
+                </ng-container>
+                <button type="button" class="action-btn action-delete" (click)="delete(event.id)" title="Delete event" aria-label="Delete event"><app-icon name="trash" [size]="16"></app-icon></button>
+              </div>
+              <ng-template #attendeeActions>
+                <button type="button" class="btn btn-primary btn-sm" (click)="viewEvent(event)">View / Book</button>
+              </ng-template>
+            </td>
+          </tr>
+          <tr *ngIf="events.length === 0">
+            <td [attr.colspan]="isAttendee ? 9 : 10" class="text-center text-muted py-4">No events found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination footer -->
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="paged && paged.totalPages > 1">
+      <div class="d-flex align-items-center gap-2">
+        <small class="text-muted">
+          Page {{ (paged.page + 1) }} of {{ paged.totalPages }}
+          &nbsp;·&nbsp; {{ paged.totalElements }} total
+        </small>
+        <select class="form-select form-select-sm" style="width:auto" [value]="filter.size" (change)="onPageSizeChange(+$any($event.target).value)">
+          <option [value]="5">5 / page</option>
+          <option [value]="10">10 / page</option>
+          <option [value]="20">20 / page</option>
+          <option [value]="50">50 / page</option>
+        </select>
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="paged.page === 0">
+            <button class="page-link" (click)="goToPage(paged.page - 1)">‹</button>
+          </li>
+          <li *ngFor="let p of pageNumbers" class="page-item" [class.active]="p === paged.page">
+            <button class="page-link" (click)="goToPage(p)">{{ p + 1 }}</button>
+          </li>
+          <li class="page-item" [class.disabled]="paged.page === paged.totalPages - 1">
+            <button class="page-link" (click)="goToPage(paged.page + 1)">›</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal fade show d-block" tabindex="-1" *ngIf="showForm" style="background:rgba(0,0,0,.4)">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ editMode ? 'Edit Event' : 'Add Event' }}</h5>
+          <button class="btn-close" (click)="showForm = false"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger py-2" *ngIf="formError">{{ formError }}</div>
+          <div class="alert alert-info py-2" *ngIf="isOrganizer">
+            New events are saved as Draft. After saving, click <strong>Submit</strong> for admin approval. Editing an event sends it back to Draft.
+          </div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Event Name *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.name" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date *</label>
+              <input type="date" class="form-control" [(ngModel)]="form.date" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Location *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.location" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category *</label>
+              <select class="form-select" [(ngModel)]="form.category">
+                <option value="">Select...</option>
+                <option *ngFor="let c of CATEGORIES" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select class="form-select" [(ngModel)]="form.status">
+                <option *ngFor="let s of STATUSES" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Capacity *</label>
+              <input type="number" class="form-control" [(ngModel)]="form.capacity" min="1" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Price (BDT)</label>
+              <input type="number" class="form-control" [(ngModel)]="form.price" min="0" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="showForm = false">Cancel</button>
+          <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+            <span class="spinner-border spinner-border-sm me-1" *ngIf="saving"></span>
+            {{ editMode ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,29 @@
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="page-title"><span class="title-icon"><app-icon name="reviews"></app-icon></span> Reviews</h4>
+    <p class="page-subtitle">Average rating: {{ avgRating }} / 5.0</p>
+  </div>
+</div>
+
+<div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+<div class="card-white text-center py-5" *ngIf="loading">Loading reviews...</div>
+<div class="card-white empty-state" *ngIf="!loading && !errorMessage && reviews.length === 0">No reviews found.</div>
+
+<div class="row g-3" *ngIf="!loading && reviews.length > 0">
+  <div class="col-12 col-md-6" *ngFor="let r of reviews">
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <div class="reviewer-avatar">{{ r.avatar }}</div>
+          <div>
+            <div class="reviewer-name">{{ r.user }}</div>
+            <div class="review-date">{{ r.date }}</div>
+          </div>
+        </div>
+        <div class="stars">{{ stars(r.rating) }}</div>
+      </div>
+      <div class="review-event">{{ r.event }}</div>
+      <p class="review-comment">"{{ r.comment }}"</p>
+    </div>
+  </div>
+</div>

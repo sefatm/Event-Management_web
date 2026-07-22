@@ -1,0 +1,86 @@
+<div class="page-header mb-4">
+  <h4 class="page-title"><span class="title-icon"><app-icon name="payments"></app-icon></span> Finance & Commission</h4>
+  <p class="page-subtitle">Payment collection, refunds and organizer settlement</p>
+</div>
+
+<div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+<div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+
+<div class="finance-grid mb-4">
+  <div class="finance-card gross"><span>Gross collected</span><strong>BDT {{ totalRevenue.toLocaleString() }}</strong><small>{{ successCount }} successful transactions</small></div>
+  <div class="finance-card commission"><span>Platform commission</span><strong>BDT {{ platformCommission.toLocaleString() }}</strong><small>{{ commissionRate }}% configured in Settings</small></div>
+  <div class="finance-card payable"><span>Available withdraw</span><strong>BDT {{ organizerPayable.toLocaleString() }}</strong><small>After commission, refunds and withdrawals</small></div>
+  <div class="finance-card pending"><span>Refunded / pending</span><strong>BDT {{ refundedAmount.toLocaleString() }}</strong><small>Pending: BDT {{ pendingAmount.toLocaleString() }} · Failed: BDT {{ failedAmount.toLocaleString() }}</small></div>
+</div>
+
+<div class="settlement-note"><strong>Calculation:</strong> Available withdraw = successful payment - refunded amount - platform commission - pending/paid withdrawals.</div>
+
+<div class="finance-panel mt-4" *ngIf="isOrganizer">
+  <h5>Organizer Withdraw</h5>
+  <div class="withdraw-form">
+    <input type="number" min="1" [(ngModel)]="withdrawAmount" placeholder="Amount">
+    <select [(ngModel)]="withdrawMethod">
+      <option>Bank Transfer</option>
+      <option>bKash Merchant</option>
+      <option>Nagad Merchant</option>
+    </select>
+    <input [(ngModel)]="withdrawAccount" placeholder="Account / wallet number">
+    <button type="button" (click)="requestWithdrawal()" [disabled]="withdrawAmount <= 0 || !withdrawAccount">Request Withdraw</button>
+  </div>
+</div>
+
+<div class="table-card mt-4">
+  <div class="text-center py-4" *ngIf="loading">Loading finance data...</div>
+  <div class="empty-state" *ngIf="!loading && !payments.length">No payments found.</div>
+  <div class="table-responsive" *ngIf="!loading && payments.length">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Txn ID</th><th>User</th><th>Event</th><th>Gross</th><th>Commission</th><th>Organizer</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let p of payments">
+          <td><code>#{{ p.id }}</code></td>
+          <td><strong>{{ p.user }}</strong></td>
+          <td>{{ p.event }}</td>
+          <td>BDT {{ p.amount.toLocaleString() }}</td>
+          <td>BDT {{ (isSuccess(p.status) ? p.amount * commissionRate / 100 : 0).toLocaleString() }}</td>
+          <td>BDT {{ (isSuccess(p.status) ? p.amount - (p.amount * commissionRate / 100) : 0).toLocaleString() }}</td>
+          <td><span class="inline-icon">{{ methodIcon(p.method) }}</span> {{ p.method }}</td>
+          <td>{{ p.date }}</td>
+          <td><span [class]="statusClass(p.status)">{{ p.status }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-card mt-4">
+  <h5 class="p-3 mb-0">Refund Requests</h5>
+  <div class="empty-state" *ngIf="!loading && !refunds.length">No refund requests.</div>
+  <div class="table-responsive" *ngIf="refunds.length">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>ID</th><th>Ticket</th><th>User</th><th>Event</th><th>Amount</th><th>Reason</th><th>Refund Method</th><th>Reference</th><th>Status</th><th *ngIf="isAdmin">Action</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of refunds">
+          <td>#{{ r.id }}</td><td>{{ r.ticket_no }}</td><td>{{ r.user_name }}</td><td>{{ r.event_name }}</td>
+          <td>BDT {{ (+r.amount).toLocaleString() }}</td><td>{{ r.reason }}</td><td>{{ r.refund_method || r.payment_method || '-' }}</td><td><code *ngIf="r.refund_reference">{{ r.refund_reference }}</code><span *ngIf="!r.refund_reference">-</span></td><td><span class="badge bg-info text-dark">{{ r.status }}</span></td>
+          <td *ngIf="isAdmin"><button class="btn btn-sm btn-success me-1" *ngIf="r.status === 'Requested'" (click)="decideRefund(r,'APPROVE')">Online Refund</button><button class="btn btn-sm btn-outline-danger" *ngIf="r.status === 'Requested'" (click)="decideRefund(r,'REJECT')">Reject</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-card mt-4">
+  <h5 class="p-3 mb-0">Withdraw Requests</h5>
+  <div class="empty-state" *ngIf="!loading && !withdrawals.length">No withdraw requests.</div>
+  <div class="table-responsive" *ngIf="withdrawals.length">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>ID</th><th *ngIf="isAdmin">Organizer</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th><th>Requested</th><th *ngIf="isAdmin">Action</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let w of withdrawals">
+          <td>#{{ w.id }}</td><td *ngIf="isAdmin">{{ w.organizer_name || w.organizer_email || w.organizer_id }}</td><td>BDT {{ (+w.amount).toLocaleString() }}</td><td>{{ w.method }}</td><td>{{ w.account_no }}</td><td><span class="badge bg-secondary">{{ w.status }}</span></td><td>{{ w.requested_at | date:'short' }}</td>
+          <td *ngIf="isAdmin"><button class="btn btn-sm btn-primary me-1" *ngIf="w.status === 'Pending'" (click)="updateWithdrawal(w,'Approved')">Approve</button><button class="btn btn-sm btn-success me-1" *ngIf="w.status === 'Pending'" (click)="updateWithdrawal(w,'Paid')">Pay</button><button class="btn btn-sm btn-outline-danger" *ngIf="w.status === 'Pending'" (click)="updateWithdrawal(w,'Rejected')">Reject</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

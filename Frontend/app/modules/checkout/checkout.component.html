@@ -1,0 +1,62 @@
+<div class="checkout-page">
+  <div *ngIf="loading" class="state-card">Loading secure checkout...</div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+  <ng-container *ngIf="event">
+    <div class="checkout-head">
+      <button type="button" class="back" (click)="router.navigate(['/events', event.id])">← Back</button>
+      <div><small>SECURE CHECKOUT</small><h2>Complete your booking</h2><p>{{ event.name }}</p></div>
+      <span class="secure">🔒 Demo secured payment</span>
+    </div>
+
+    <div class="checkout-grid">
+      <section class="checkout-card">
+        <h4>Attendee information</h4>
+        <div class="info-grid">
+          <div><label>Name</label><strong>{{ auth.currentUser?.name }}</strong></div>
+          <div><label>Email</label><strong>{{ auth.currentUser?.email }}</strong></div>
+          <div><label>Event</label><strong>{{ event.name }}</strong></div>
+          <div><label>Venue</label><strong>{{ event.location }}</strong></div>
+        </div>
+
+        <h4>Number of seats</h4>
+        <div class="seat-row">
+          <button type="button" (click)="changeSeats(-1)">−</button><strong>{{ seats }}</strong><button type="button" (click)="changeSeats(1)">+</button>
+          <span>{{ event.availableSeats }} seats available</span>
+        </div>
+
+        <ng-container *ngIf="event.price > 0">
+          <h4>Choose payment method</h4>
+          <div class="methods">
+            <label *ngFor="let item of event.paymentMethods" [class.selected]="method === item">
+              <input type="radio" name="method" [value]="item" [(ngModel)]="method"> 
+              <span class="method-logo">{{ item.startsWith('bKash') ? 'bK' : item.startsWith('Nagad') ? 'N' : item.startsWith('Card') ? '💳' : '৳' }}</span>
+              <span><strong>{{ item }}</strong><small>{{ item.includes('Demo') ? 'Sandbox simulation' : 'Pay later / admin verification' }}</small></span>
+            </label>
+          </div>
+
+          <div class="coupon-row">
+            <input [(ngModel)]="couponCode" placeholder="Coupon code (WELCOME10)">
+            <button type="button" (click)="applyCoupon()">Apply</button>
+          </div>
+          <p class="success-text" *ngIf="couponMessage">{{ couponMessage }}</p>
+          <label class="demo-fail"><input type="checkbox" [(ngModel)]="simulateFailure"> Test failed payment response</label>
+        </ng-container>
+      </section>
+
+      <aside class="summary-card">
+        <h4>Order summary</h4>
+        <div class="event-mini"><strong>{{ event.name }}</strong><span>{{ event.event_date }} · {{ event.location }}</span></div>
+        <div class="line"><span>Ticket × {{ seats }}</span><strong>BDT {{ subtotal | number:'1.2-2' }}</strong></div>
+        <div class="line"><span>Service charge (2%)</span><strong>BDT {{ serviceCharge | number:'1.2-2' }}</strong></div>
+        <div class="line discount" *ngIf="discount"><span>Discount</span><strong>− BDT {{ discount | number:'1.2-2' }}</strong></div>
+        <div class="line total"><span>Total payable</span><strong>BDT {{ total | number:'1.2-2' }}</strong></div>
+        <button type="button" class="pay-btn" (click)="pay()" [disabled]="paying || event.availableSeats < 1">
+          <span *ngIf="paying" class="spinner-border spinner-border-sm me-2"></span>
+          {{ event.price === 0 ? 'Confirm Free Registration' : ('Pay BDT ' + (total | number:'1.2-2')) }}
+        </button>
+        <small class="terms">By continuing, you agree to the booking and refund policy. Demo methods create a verified sandbox transaction.</small>
+      </aside>
+    </div>
+  </ng-container>
+</div>

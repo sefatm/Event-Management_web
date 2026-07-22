@@ -1,0 +1,17 @@
+<div class="role-banner mb-4"><div><span class="role-kicker">{{t('ROLE-BASED DASHBOARD','রোল-ভিত্তিক ড্যাশবোর্ড')}}</span><h5>{{roleLabel}} {{t('Workspace','ওয়ার্কস্পেস')}}</h5><p>{{roleDescription}}</p></div></div>
+<div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+<div class="card-white text-center py-5" *ngIf="loading">{{t('Loading dashboard...','ড্যাশবোর্ড লোড হচ্ছে...')}}</div>
+
+<ng-container *ngIf="!loading && !errorMessage">
+  <div class="row g-3 mb-4"><div class="col-6 col-md-3" *ngFor="let card of cards"><div class="stat-card" [ngStyle]="{'background': card.color}"><div class="stat-top"><div class="stat-icon">{{ card.icon }}</div><span class="stat-change" *ngIf="card.change">{{ card.change }} {{t('up','বৃদ্ধি')}}</span></div><div class="stat-value">{{ card.value }}</div><div class="stat-title">{{ card.title }}</div></div></div></div>
+
+  <div class="row g-3 mb-4" *ngIf="role !== 'Attendee'">
+    <div class="col-md-8"><div class="card-white"><div class="section-header mb-3"><div><h6 class="section-title">{{t('Monthly Bookings Overview','মাসভিত্তিক বুকিং পর্যালোচনা')}}</h6><p class="section-sub">{{t('Booking trends from backend data','ব্যাকএন্ড ডেটা থেকে বুকিং প্রবণতা')}}</p></div></div><canvas id="bookingChart" height="100"></canvas></div></div>
+    <div class="col-md-4"><div class="card-white h-100"><div class="section-header mb-3"><h6 class="section-title">{{t('Events by Category','ক্যাটাগরি অনুযায়ী ইভেন্ট')}}</h6></div><canvas id="categoryChart"></canvas></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-7" *ngIf="role !== 'Attendee'"><div class="card-white"><div class="section-header mb-3"><h6 class="section-title">{{t('Recent Bookings','সাম্প্রতিক বুকিং')}}</h6><a routerLink="/bookings" class="see-all">{{t('See all','সব দেখুন')}}</a></div><div class="empty-state" *ngIf="recentBookings.length === 0">{{t('No bookings found.','কোনো বুকিং পাওয়া যায়নি।')}}</div><div class="table-responsive" *ngIf="recentBookings.length > 0"><table class="table table-hover mb-0"><thead><tr><th>{{t('User','ব্যবহারকারী')}}</th><th>{{t('Event','ইভেন্ট')}}</th><th>{{t('Seats','আসন')}}</th><th>{{t('Total','মোট')}}</th><th>{{t('Status','অবস্থা')}}</th></tr></thead><tbody><tr *ngFor="let b of recentBookings"><td><strong>{{ b.userName }}</strong></td><td class="text-truncate" style="max-width:180px">{{ b.eventName }}</td><td>{{ b.seats }}</td><td>BDT {{ b.total.toLocaleString() }}</td><td><span [class]="statusClass(b.status)">{{ b.status }}</span></td></tr></tbody></table></div></div></div>
+    <div [class.col-md-5]="role !== 'Attendee'" [class.col-md-12]="role === 'Attendee'"><div class="card-white"><div class="section-header mb-3"><h6 class="section-title">{{t('Upcoming Events','আসন্ন ইভেন্ট')}}</h6><a routerLink="/events" class="see-all">{{t('See all','সব দেখুন')}}</a></div><div class="empty-state" *ngIf="upcomingEvents.length === 0">{{t('No upcoming events found.','কোনো আসন্ন ইভেন্ট পাওয়া যায়নি।')}}</div><div class="event-list" *ngIf="upcomingEvents.length > 0"><div class="event-item" *ngFor="let e of upcomingEvents"><div class="event-date-badge"><div class="ev-day">{{ getDay(e.date) }}</div><div class="ev-mon">{{ getMonth(e.date) }}</div></div><div class="event-info"><div class="event-name">{{ e.name }}</div><div class="event-meta">{{ e.location }} - {{t('Capacity','ধারণক্ষমতা')}} {{ e.capacity }}</div></div><span [class]="eventStatusClass(e.status)">{{ e.status }}</span></div></div></div></div>
+  </div>
+</ng-container>

@@ -1,0 +1,33 @@
+<header class="top-header">
+  <div class="header-left">
+    <button class="hamburger-btn" (click)="toggleSidebar()" [attr.aria-label]="t('Toggle sidebar','সাইডবার খুলুন')"><span></span><span></span><span></span></button>
+    <div class="header-brand hide-mobile"><span class="brand-mark"><img src="assets/images/ayojon-logo.png" alt="Ayojon"></span><div><span class="brand-name">Ayojon</span><small>{{t('Smart Event Platform','স্মার্ট ইভেন্ট প্ল্যাটফর্ম')}}</small></div></div>
+    <div class="breadcrumb-area hide-tablet"><span class="breadcrumb-sep">/</span><span class="current-page">{{currentPage}}</span></div>
+  </div>
+  <div class="header-right">
+    <div class="header-date hide-tablet">{{today | date:'EEE, dd MMM yyyy'}}</div>
+    <button class="language-switch" (click)="toggleLanguage()" [attr.title]="t('Switch to Bangla','Switch to English')">
+      <span [class.active]="!language.isBangla">EN</span><i></i><span [class.active]="language.isBangla">বাংলা</span>
+    </button>
+
+    <div class="menu-wrap" *ngIf="isAdmin">
+      <button class="icon-btn" (click)="toggleNotifications($event)" [attr.aria-label]="t('Notifications','নোটিফিকেশন')"><app-icon name="bell"></app-icon><span class="notif-count" *ngIf="summary.unread">{{summary.unread}}</span></button>
+      <div class="dropdown-panel notification-panel" *ngIf="notificationsOpen" (click)="$event.stopPropagation()">
+        <div class="drop-head"><div><strong>{{t('Notifications','নোটিফিকেশন')}}</strong><small>{{t('Mail delivery and system activity','মেইল ডেলিভারি ও সিস্টেম কার্যক্রম')}}</small></div><button (click)="markAllRead()">{{t('Mark read','পঠিত করুন')}}</button></div>
+        <div class="mail-health" [class.bad]="!summary.mailConfigured"><span></span><div><strong>{{summary.mailConfigured ? t('Email service configured','ইমেইল সেবা কনফিগার করা') : t('Email service not configured','ইমেইল সেবা কনফিগার করা নেই')}}</strong><small>{{summary.failed}} {{t('failed mail log(s)','টি ব্যর্থ মেইল লগ')}}</small></div></div>
+        <div class="notification-list"><div class="notification-item" *ngFor="let n of notifications"><span class="status-dot" [class.failed]="n.status==='FAILED'"></span><div><strong>{{n.subject}}</strong><small>{{n.recipient}} · {{n.created_at | date:'short'}}</small><p *ngIf="n.status==='FAILED'">{{n.error_message}}</p></div></div><div class="empty-mini" *ngIf="!notifications.length">{{t('No notification logs yet.','এখনও কোনো নোটিফিকেশন লগ নেই।')}}</div></div>
+      </div>
+    </div>
+
+    <div class="menu-wrap">
+      <button class="admin-pill" (click)="toggleProfile($event)">
+        <div class="admin-avatar"><img *ngIf="photoUrl" [src]="photoUrl" alt=""><span *ngIf="!photoUrl">{{initials}}</span></div>
+        <div class="admin-info hide-mobile"><div class="admin-name">{{user?.name || 'User'}}</div><div class="admin-role">{{roleLabel}}</div></div><span class="chev">⌄</span>
+      </button>
+      <div class="dropdown-panel profile-menu" *ngIf="profileOpen" (click)="$event.stopPropagation()">
+        <div class="profile-menu-head"><div class="admin-avatar large"><img *ngIf="photoUrl" [src]="photoUrl" alt=""><span *ngIf="!photoUrl">{{initials}}</span></div><div><strong>{{user?.name}}</strong><small>{{user?.email}}</small><span class="role-chip">{{roleLabel}}</span></div></div>
+        <a routerLink="/profile">{{t('My Profile','আমার প্রোফাইল')}}</a><a routerLink="/settings" *ngIf="isAdmin">{{t('System Settings','সিস্টেম সেটিংস')}}</a><div class="menu-divider"></div><button class="logout-menu" (click)="logout()">{{t('Logout','লগআউট')}}</button>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,46 @@
+/* src/app/modules/users/users.component.css */
+
+.page-header { flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 576px) {
+  .hide-mobile { display: none !important; }
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Quick-status dropdown badge looks clickable */
+.dropdown > .badge {
+  transition: opacity 0.15s;
+}
+.dropdown > .badge:hover {
+  opacity: 0.8;
+}
+
+/* Success toast fade */
+.alert-success {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

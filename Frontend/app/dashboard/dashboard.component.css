@@ -1,0 +1,44 @@
+/* Stat cards */
+.stat-card {
+  border-radius: 16px;
+  padding: 20px;
+  color: white;
+}
+.stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.stat-icon { font-size: 1.6rem; }
+.stat-change { font-size: 0.72rem; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 20px; }
+.stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+.stat-title { font-size: 0.82rem; opacity: 0.85; margin-top: 4px; }
+
+/* Section header */
+.section-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.section-title { font-size: 1rem; font-weight: 700; color: #1e293b; margin: 0; }
+.section-sub { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+.see-all { font-size: 0.82rem; color: #4f46e5; text-decoration: none; font-weight: 600; }
+.see-all:hover { text-decoration: underline; }
+
+/* Event list */
+.event-list { display: flex; flex-direction: column; gap: 12px; }
+.event-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.event-item:last-child { border-bottom: none; }
+.event-date-badge {
+  width: 44px; min-width: 44px; height: 44px;
+  background: #e0e7ff; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ev-day { font-size: 1rem; font-weight: 700; color: #4f46e5; line-height: 1.1; }
+.ev-mon { font-size: 0.65rem; color: #6366f1; text-transform: uppercase; }
+.event-info { flex: 1; min-width: 0; }
+.event-name { font-size: 0.88rem; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-meta { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+
+@media (max-width: 576px) {
+  .stat-value { font-size: 1.4rem; }
+  .stat-icon { font-size: 1.3rem; }
+}
+
+.role-banner{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,#312e81,#0f766e);color:#fff}.role-banner h5{margin:3px 0 2px;font-weight:800}.role-banner p{margin:0;opacity:.82;font-size:13px}.role-kicker{font-size:10px;letter-spacing:.12em;font-weight:800;opacity:.7}@media(max-width:576px){.role-banner{align-items:flex-start;gap:12px}}

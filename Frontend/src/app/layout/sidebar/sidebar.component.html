@@ -1,0 +1,48 @@
+<div class="sidebar" [class.open]="isOpen" [class.collapsed]="!isOpen">
+  <div class="sidebar-logo">
+    <div class="logo-image"><img src="assets/images/ayojon-logo.png" alt="Ayojon logo"></div>
+    <div class="logo-text"><div class="logo-title">Ayojon</div><div class="logo-sub">{{t('Smart Event Management','স্মার্ট ইভেন্ট ম্যানেজমেন্ট')}}</div></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">{{t('Main Menu','প্রধান মেনু')}}</div>
+    <a class="nav-item" routerLink="/dashboard" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="dashboard"></app-icon></span><span class="nav-label">{{t('Dashboard','ড্যাশবোর্ড')}}</span></a>
+    <a *ngIf="isAdmin" class="nav-item" routerLink="/users" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="users"></app-icon></span><span class="nav-label">{{t('Users','ব্যবহারকারী')}}</span><span class="nav-badge">{{ userCount }}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/vendors" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="vendors"></app-icon></span><span class="nav-label">{{t('Vendors','ভেন্ডর')}}</span></a>
+
+    <div class="nav-group-label mt-3">{{t('Events','ইভেন্ট')}}</div>
+    <a class="nav-item" routerLink="/events" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="events"></app-icon></span><span class="nav-label">{{t('Events','ইভেন্ট')}}</span></a>
+    <a class="nav-item" routerLink="/bookings" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="bookings"></app-icon></span><span class="nav-label">{{ isAttendee ? t('My Bookings','আমার বুকিং') : t('Bookings','বুকিং') }}</span></a>
+    <a *ngIf="isAttendee" class="nav-item" routerLink="/my-tickets" routerLinkActive="active" (click)="close()"><span class="nav-icon">🎫</span><span class="nav-label">{{t('My Tickets','আমার টিকিট')}}</span></a>
+
+    <div *ngIf="canManage" class="nav-group-label mt-3">{{t('Smart Operations','স্মার্ট অপারেশন')}}</div>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/venues" routerLinkActive="active" (click)="close()"><span class="nav-icon">🏛️</span><span class="nav-label">{{t('Venues','ভেন্যু')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/tickets" routerLinkActive="active" (click)="close()"><span class="nav-icon">🎟️</span><span class="nav-label">{{t('Tickets & QR','টিকিট ও কিউআর')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/guests" routerLinkActive="active" (click)="close()"><span class="nav-icon">💌</span><span class="nav-label">{{t('Guests','অতিথি')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/staff" routerLinkActive="active" (click)="close()"><span class="nav-icon">👥</span><span class="nav-label">{{t('Staff & Tasks','স্টাফ ও কাজ')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/schedules" routerLinkActive="active" (click)="close()"><span class="nav-icon">🗓️</span><span class="nav-label">{{t('Schedules','সময়সূচি')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/budgets" routerLinkActive="active" (click)="close()"><span class="nav-icon">💰</span><span class="nav-label">{{t('Budget','বাজেট')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/sponsors" routerLinkActive="active" (click)="close()"><span class="nav-icon">🤝</span><span class="nav-label">{{t('Sponsors','স্পনসর')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/marketing" routerLinkActive="active" (click)="close()"><span class="nav-icon">📣</span><span class="nav-label">{{t('Marketing','মার্কেটিং')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/safety" routerLinkActive="active" (click)="close()"><span class="nav-icon">🛡️</span><span class="nav-label">{{t('Safety','নিরাপত্তা')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/catering" routerLinkActive="active" (click)="close()"><span class="nav-icon">🍽️</span><span class="nav-label">{{t('Catering','ক্যাটারিং')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/transport" routerLinkActive="active" (click)="close()"><span class="nav-icon">🚌</span><span class="nav-label">{{t('Transport','পরিবহন')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/certificates" routerLinkActive="active" (click)="close()"><span class="nav-icon">🏅</span><span class="nav-label">{{t('Certificates','সনদ')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/complaints" routerLinkActive="active" (click)="close()"><span class="nav-icon">🎧</span><span class="nav-label">{{t('Help Desk','সহায়তা কেন্দ্র')}}</span></a>
+    <a *ngIf="canManage" class="nav-item" routerLink="/operations/lostfound" routerLinkActive="active" (click)="close()"><span class="nav-icon">🔎</span><span class="nav-label">{{t('Lost & Found','হারানো ও প্রাপ্তি')}}</span></a>
+
+    <div class="nav-group-label mt-3">{{t('Finance','অর্থ')}}</div>
+    <a *ngIf="canManage" class="nav-item" routerLink="/payments" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="payments"></app-icon></span><span class="nav-label">{{t('Payments','পেমেন্ট')}}</span></a>
+    <a class="nav-item" routerLink="/reviews" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="reviews"></app-icon></span><span class="nav-label">{{t('Reviews','রিভিউ')}}</span></a>
+
+    <div class="nav-group-label mt-3">{{t('Advanced','অ্যাডভান্সড')}}</div>
+    <a *ngIf="canManage" class="nav-item" routerLink="/advanced" routerLinkActive="active" (click)="close()"><span class="nav-icon">🚀</span><span class="nav-label">{{t('Advanced Hub','অ্যাডভান্সড হাব')}}</span></a>
+
+    <div class="nav-group-label mt-3">{{t('System','সিস্টেম')}}</div>
+    <a *ngIf="isAdmin" class="nav-item" routerLink="/settings" routerLinkActive="active" (click)="close()"><span class="nav-icon"><app-icon name="settings"></app-icon></span><span class="nav-label">{{t('Settings','সেটিংস')}}</span></a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a class="footer-user" routerLink="/profile" (click)="close()"><div class="footer-avatar"><img *ngIf="photoUrl" [src]="photoUrl" alt=""><span *ngIf="!photoUrl">{{ initials }}</span></div><div><div class="footer-name">{{ user?.name || 'User' }}</div><div class="footer-role">{{ roleLabel }}</div></div></a>
+  </div>
+</div>

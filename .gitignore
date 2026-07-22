@@ -1,0 +1,30 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Backend
+Backend/target/
+Backend/.m2/
+Backend/uploads/
+Backend/.settings/
+Backend/.classpath
+Backend/.project
+
+# Angular
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.angular/
+
+# Android
+Andriod/.gradle/
+Andriod/build/
+Andriod/app/build/
+Andriod/local.properties
+
+# Logs / env
+*.log
+.env
+.env.*

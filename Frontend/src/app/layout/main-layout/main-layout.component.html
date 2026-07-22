@@ -1,0 +1,14 @@
+<div class="layout-wrapper">
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay" [class.show]="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <app-sidebar [isOpen]="sidebarOpen" (closed)="closeSidebar()"></app-sidebar>
+
+  <div class="main-content">
+    <app-header (sidebarToggle)="toggleSidebar()"></app-header>
+    <div class="page-body">
+      <router-outlet></router-outlet>
+    </div>
+    <app-footer></app-footer>
+  </div>
+</div>

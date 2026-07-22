@@ -1,0 +1,267 @@
+<!-- src/app/modules/users/users.component.html -->
+
+<!-- Page header -->
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="page-title">
+      <span class="title-icon"><app-icon name="users"></app-icon></span> Users
+    </h4>
+    <p class="page-subtitle" *ngIf="paged">
+      {{ paged.totalElements }} user{{ paged.totalElements !== 1 ? 's' : '' }} found
+    </p>
+  </div>
+  <button class="btn btn-primary" (click)="openAdd()">
+    <span class="btn-icon"><app-icon name="plus" [size]="16"></app-icon></span> Add User
+  </button>
+</div>
+
+<!-- Success toast -->
+<div class="alert alert-success alert-dismissible py-2" *ngIf="successMessage" role="alert">
+  <app-icon name="check" [size]="16" class="me-1"></app-icon> {{ successMessage }}
+</div>
+
+<!-- Error alert -->
+<div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+<!-- ── Search & Filter bar ────────────────────────────────────────────────── -->
+<div class="form-card mb-4">
+  <div class="row g-2 align-items-end">
+
+    <!-- Search -->
+    <div class="col-12 col-md-4">
+      <label class="form-label small text-muted mb-1">Search</label>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text"><app-icon name="search" [size]="14"></app-icon></span>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Name or email..."
+          [(ngModel)]="searchInput"
+          (ngModelChange)="onSearchChange($event)"
+        />
+        <button class="btn btn-outline-secondary" *ngIf="searchInput" (click)="searchInput=''; onSearchChange('')">✕</button>
+      </div>
+    </div>
+
+    <!-- Role filter -->
+    <div class="col-6 col-md-2">
+      <label class="form-label small text-muted mb-1">Role</label>
+      <select class="form-select form-select-sm" [value]="filter.role || ''"
+              (change)="onRoleChange($any($event.target).value)">
+        <option value="">All roles</option>
+        <option *ngFor="let r of ROLES" [value]="r">{{ r }}</option>
+      </select>
+    </div>
+
+    <!-- Status filter -->
+    <div class="col-6 col-md-2">
+      <label class="form-label small text-muted mb-1">Status</label>
+      <select class="form-select form-select-sm" [value]="filter.status || ''"
+              (change)="onStatusChange($any($event.target).value)">
+        <option value="">All statuses</option>
+        <option *ngFor="let s of STATUSES" [value]="s">{{ s }}</option>
+      </select>
+    </div>
+
+    <!-- Sort -->
+    <div class="col-6 col-md-2">
+      <label class="form-label small text-muted mb-1">Sort by</label>
+      <select class="form-select form-select-sm" [value]="filter.sort || ''"
+              (change)="onSortChange($any($event.target).value)">
+        <option *ngFor="let o of SORT_OPTIONS" [value]="o.value">{{ o.label }}</option>
+      </select>
+    </div>
+
+    <!-- Dir + Clear -->
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm flex-grow-1" (click)="toggleDir()">
+        {{ filter.dir === 'ASC' ? '↑' : '↓' }} {{ filter.dir }}
+      </button>
+      <button class="btn btn-outline-danger btn-sm" *ngIf="hasActiveFilters" (click)="clearFilters()" title="Clear filters">✕</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Table ──────────────────────────────────────────────────────────────── -->
+<div class="table-card">
+  <div class="text-center py-4" *ngIf="loading">
+    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+    <span class="ms-2 text-muted">Loading users...</span>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && users.length === 0">No users found.</div>
+
+  <table class="table table-hover align-middle" *ngIf="!loading && users.length > 0">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th class="hide-mobile">Email</th>
+        <th class="hide-mobile">Phone</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th class="hide-mobile">Joined</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let u of users; let i = index">
+        <td class="text-muted small">{{ u.id }}</td>
+
+        <!-- Name + avatar -->
+        <td>
+          <div class="user-cell">
+            <div class="user-avatar-sm">{{ u.name.charAt(0).toUpperCase() }}</div>
+            <strong>{{ u.name }}</strong>
+          </div>
+        </td>
+
+        <td class="hide-mobile text-muted small">{{ u.email }}</td>
+        <td class="hide-mobile text-muted small">{{ u.phone }}</td>
+        <td><span [class]="roleBadge(u.role)">{{ u.role }}</span></td>
+
+        <!-- Status with quick-change dropdown -->
+        <td>
+          <div class="dropdown">
+            <span [class]="badgeClass(u.status)"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  style="cursor:pointer"
+                  title="Click to change status">
+              {{ u.status }} ▾
+            </span>
+            <ul class="dropdown-menu dropdown-menu-sm shadow-sm">
+              <li *ngFor="let s of STATUSES">
+                <button class="dropdown-item small" [class.fw-bold]="u.status === s"
+                        (click)="u.status !== s && changeStatus(u, s)">
+                  {{ s }}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </td>
+
+        <td class="hide-mobile text-muted small">{{ u.joinDate }}</td>
+
+        <!-- Edit + Delete -->
+        <td>
+          <div class="action-group">
+            <button class="action-btn action-edit" type="button" (click)="openEdit(u)" title="Edit">
+              <app-icon name="edit" [size]="14"></app-icon>
+            </button>
+            <button class="action-btn action-delete" type="button" (click)="delete(u.id, u.name)" title="Delete">
+              <app-icon name="trash" [size]="14"></app-icon>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 px-3 pb-3 pt-2 border-top"
+       *ngIf="paged && paged.totalPages > 1">
+    <div class="d-flex align-items-center gap-2">
+      <small class="text-muted">
+        Page {{ (paged.page + 1) }} of {{ paged.totalPages }} · {{ paged.totalElements }} total
+      </small>
+      <select class="form-select form-select-sm" style="width:auto"
+              [value]="filter.size"
+              (change)="onPageSizeChange(+$any($event.target).value)">
+        <option [value]="5">5 / page</option>
+        <option [value]="10">10 / page</option>
+        <option [value]="20">20 / page</option>
+        <option [value]="50">50 / page</option>
+      </select>
+    </div>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" [class.disabled]="paged.page === 0">
+          <button class="page-link" (click)="goToPage(paged.page - 1)">‹</button>
+        </li>
+        <li *ngFor="let p of pageNumbers" class="page-item" [class.active]="p === paged.page">
+          <button class="page-link" (click)="goToPage(p)">{{ p + 1 }}</button>
+        </li>
+        <li class="page-item" [class.disabled]="paged.page === paged.totalPages - 1">
+          <button class="page-link" (click)="goToPage(paged.page + 1)">›</button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- ── Add / Edit Modal ───────────────────────────────────────────────────── -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showForm"
+     style="background:rgba(0,0,0,.45)" (click.self)="showForm = false">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <app-icon [name]="editMode ? 'edit' : 'user-plus'" [size]="18" class="me-2"></app-icon>
+          {{ editMode ? 'Edit User' : 'Add New User' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showForm = false"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-warning py-2" *ngIf="formError">{{ formError }}</div>
+
+        <div class="row g-3">
+          <!-- Name -->
+          <div class="col-12">
+            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+            <input class="form-control" [(ngModel)]="form.name" placeholder="e.g. Rahim Ahmed" />
+          </div>
+
+          <!-- Email -->
+          <div class="col-12 col-md-6">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" [(ngModel)]="form.email"
+                   placeholder="email@gmail.com" />
+          </div>
+
+          <!-- Phone -->
+          <div class="col-12 col-md-6">
+            <label class="form-label">Phone <span class="text-danger">*</span></label>
+            <input class="form-control" [(ngModel)]="form.phone" placeholder="01XXX-XXXXXX" />
+          </div>
+
+          <!-- Role -->
+          <div class="col-6">
+            <label class="form-label">Role</label>
+            <select class="form-select" [(ngModel)]="form.role">
+              <option *ngFor="let r of ROLES" [value]="r">{{ r }}</option>
+            </select>
+          </div>
+
+          <!-- Status -->
+          <div class="col-6">
+            <label class="form-label">Status</label>
+            <select class="form-select" [(ngModel)]="form.status">
+              <option *ngFor="let s of STATUSES" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+
+          <!-- Join date — read-only when editing -->
+          <div class="col-12" *ngIf="editMode && form.joinDate">
+            <label class="form-label text-muted small">Joined</label>
+            <input class="form-control form-control-sm text-muted" [value]="form.joinDate" readonly />
+            <div class="form-text">Join date cannot be changed.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showForm = false"
+                [disabled]="saving">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving">
+          <span class="spinner-border spinner-border-sm me-1" *ngIf="saving"></span>
+          {{ editMode ? 'Save Changes' : 'Create User' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

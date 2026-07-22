@@ -1,0 +1,77 @@
+<div class="details-page">
+  <div *ngIf="loading" class="state-card">Loading event details...</div>
+  <div *ngIf="error && !event" class="alert alert-danger">{{ error }}</div>
+
+  <ng-container *ngIf="event">
+    <button type="button" class="back-btn" (click)="back()">← Back to Events</button>
+
+    <section class="hero-card">
+      <div class="hero-copy">
+        <span class="eyebrow">{{ event.category }}</span>
+        <h1>{{ event.name }}</h1>
+        <p>Discover event information, availability and complete your booking from one place.</p>
+        <div class="meta-row">
+          <span>📅 {{ event.date }}</span>
+          <span>📍 {{ event.location }}</span>
+          <span>👥 {{ event.capacity | number }} seats</span>
+        </div>
+      </div>
+      <div class="hero-badge">
+        <strong>{{ event.price === 0 ? 'Free' : ('BDT ' + (event.price | number)) }}</strong>
+        <span>per attendee</span>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <main>
+        <section class="info-card">
+          <h3>About this event</h3>
+          <p>{{ event.name }} is a {{ event.category | lowercase }} event taking place in {{ event.location }}. Register early to secure your place.</p>
+        </section>
+
+        <section class="info-card">
+          <h3>Event information</h3>
+          <div class="facts">
+            <div><small>Date</small><strong>{{ event.date }}</strong></div>
+            <div><small>Venue</small><strong>{{ event.location }}</strong></div>
+            <div><small>Category</small><strong>{{ event.category }}</strong></div>
+            <div><small>Status</small><strong>{{ event.status }}</strong></div>
+          </div>
+        </section>
+
+        <section class="info-card">
+          <h3>What happens next?</h3>
+          <ol class="steps">
+            <li>Select the number of seats.</li>
+            <li>Confirm your booking.</li>
+            <li>Continue to secure checkout and choose a payment method.</li>
+            <li>After successful payment, a QR ticket and receipt will be generated.</li>
+          </ol>
+        </section>
+      </main>
+
+      <aside class="booking-card">
+        <h3>Book this event</h3>
+        <label>Number of seats</label>
+        <div class="seat-control">
+          <button type="button" (click)="seats = seats > 1 ? seats - 1 : 1">−</button>
+          <input type="number" [(ngModel)]="seats" min="1" [max]="event.capacity" />
+          <button type="button" (click)="seats = seats < event.capacity ? seats + 1 : seats">+</button>
+        </div>
+
+        <div class="price-line"><span>Ticket price</span><strong>BDT {{ event.price | number }}</strong></div>
+        <div class="price-line"><span>Seats</span><strong>{{ seats }}</strong></div>
+        <div class="price-line total"><span>Total</span><strong>BDT {{ total | number }}</strong></div>
+
+        <div class="alert alert-success py-2" *ngIf="success">{{ success }}</div>
+        <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+        <button type="button" class="book-btn" (click)="bookNow()" [disabled]="!canBook || booking">
+          <span *ngIf="booking" class="spinner-border spinner-border-sm me-2"></span>
+          {{ event.price === 0 ? 'Continue Registration' : 'Proceed to Checkout' }}
+        </button>
+        <small *ngIf="!canBook" class="unavailable">Booking is not available for this event.</small>
+      </aside>
+    </div>
+  </ng-container>
+</div>
